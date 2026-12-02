@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # This file is part of Eigen, a lightweight C++ template library
 # for linear algebra.
 #
@@ -41,9 +40,10 @@
 #      register_eigen_printers (None)
 #      end
 
-import gdb
 import re
 import sys
+
+import gdb
 
 if sys.version_info[0] > 2:
     ### Python 3 stuff
@@ -85,7 +85,7 @@ class EigenMatrixPrinter:
             type = type.target()
         self.type = type.unqualified().strip_typedefs()
         tag = self.type.tag
-        regex = re.compile("\<.*\>")
+        regex = re.compile(r"\<.*\>")
         m = regex.findall(tag)[0][1:-1]
         template_params = m.split(",")
         template_params = list(map(lambda x: x.replace(" ", ""), template_params))

@@ -1,6 +1,7 @@
-import bpy
-import sys
 import os.path
+import sys
+
+import bpy
 
 
 def usage():

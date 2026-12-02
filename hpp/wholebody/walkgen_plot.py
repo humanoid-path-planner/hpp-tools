@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
-import matplotlib.animation as animation
+from matplotlib import animation
 
 # To filter hpp logs, you can do:
 # awk '/## Start foot steps - Python ##/ {p=1}; p; /## Stop foot steps - Python ##/ {p=0}' `ls -1t journal* | head -1` | \
