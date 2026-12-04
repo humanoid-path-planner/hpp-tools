@@ -1,4 +1,5 @@
 from gepetto.corbaserver import Client
+
 import gdb
 
 
@@ -12,15 +13,13 @@ class ForwardGeometry(gdb.Command):
     """
 
     def __init__(self):
-        super(ForwardGeometry, self).__init__(
-            "forward-geometry", gdb.COMMAND_DATA, gdb.COMPLETE_EXPRESSION
-        )
+        super().__init__("forward-geometry", gdb.COMMAND_DATA, gdb.COMPLETE_EXPRESSION)
 
     def invoke(self, arg, from_tty):
         args = arg.split(" ")
         if len(args) != 2:
             raise gdb.GdbError('Expects 2 arguments. See "help forward-geometry"')
-        command = "call hpp::model::forwardGeometry({0},{1})".format(args[0], args[1])
+        command = f"call hpp::model::forwardGeometry({args[0]},{args[1]})"
         print("Calling ", command)
         gdb.execute(command, from_tty, True)
         val = gdb.history(0)
@@ -30,7 +29,7 @@ class ForwardGeometry(gdb.Command):
         _end = val["_M_impl"]["_M_end_of_storage"]
         length = int(finish - start)
 
-        print("%s links" % length)
+        print(f"{length} links")
 
         cl = Client()
 

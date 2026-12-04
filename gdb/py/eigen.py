@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # This file is part of Eigen, a lightweight C++ template library
 # for linear algebra.
 #
@@ -41,33 +40,9 @@
 #      register_eigen_printers (None)
 #      end
 
-import gdb
 import re
-import sys
 
-if sys.version_info[0] > 2:
-    ### Python 3 stuff
-    Iterator = object
-    # Python 3 folds these into the normal functions.
-    imap = map
-    izip = zip
-    # Also, int subsumes long
-    long = int
-else:
-    ### Python 2 stuff
-    class Iterator:
-        """Compatibility mixin for iterators
-
-        Instead of writing next() methods for iterators, write
-        __next__() methods and use this mixin to make them work in
-        Python 2 as well as Python 3.
-
-        Idea stolen from the "six" documentation:
-        <http://pythonhosted.org/six/#six.Iterator>
-        """
-
-        def next(self):
-            return self.__next__()
+import gdb
 
 
 class EigenMatrixPrinter:
@@ -85,10 +60,10 @@ class EigenMatrixPrinter:
             type = type.target()
         self.type = type.unqualified().strip_typedefs()
         tag = self.type.tag
-        regex = re.compile("\<.*\>")
+        regex = re.compile(r"\<.*\>")
         m = regex.findall(tag)[0][1:-1]
         template_params = m.split(",")
-        template_params = list(map(lambda x: x.replace(" ", ""), template_params))
+        template_params = [x.replace(" ", "") for x in template_params]
 
         self.rows = int(template_params[1], 0)
         self.cols = int(template_params[2], 0)
@@ -114,7 +89,7 @@ class EigenMatrixPrinter:
             self.data = self.data["array"]
             self.data = self.data.cast(self.innerType.pointer())
 
-    class _iterator(Iterator):
+    class _iterator:
         def __init__(self, rows, cols, dataPtr, rowMajor):
             self.rows = rows
             self.cols = cols
@@ -149,23 +124,16 @@ class EigenMatrixPrinter:
             item = self.dataPtr.dereference()
             self.dataPtr = self.dataPtr + 1
             if self.cols == 1:  # if it's a column vector
-                return ("[%d]" % (row,), item)
+                return (f"[{row}]", item)
             elif self.rows == 1:  # if it's a row vector
-                return ("[%d]" % (col,), item)
-            return ("[%d,%d]" % (row, col), item)
+                return (f"[{col}]", item)
+            return (f"[{row},{col}]", item)
 
     def children(self):
         return self._iterator(self.rows, self.cols, self.data, self.rowMajor)
 
     def to_string(self):
-        return "Eigen::%s<%s,%d,%d,%s> (data ptr: %s)" % (
-            self.variety,
-            self.innerType,
-            self.rows,
-            self.cols,
-            "RowMajor" if self.rowMajor else "ColMajor",
-            self.data,
-        )
+        return f"Eigen::{self.variety}<{self.innerType},{self.rows},{self.cols},{'RowMajor' if self.rowMajor else 'ColMajor'}> (data ptr: {self.data})"
 
 
 class EigenRefPrinter:
@@ -224,7 +192,7 @@ class EigenRefPrinter:
             self.data = self.data["array"]
             self.data = self.data.cast(self.innerType.pointer())
 
-    class _iterator(Iterator):
+    class _iterator:
         def __init__(self, rows, cols, outer_stride, inner_stride, dataPtr, rowMajor):
             self.rows = rows
             self.cols = cols
@@ -265,10 +233,10 @@ class EigenRefPrinter:
             item = self.dataPtr.dereference()
             self.dataPtr = self.dataPtr + inc
             if self.cols == 1:  # if it's a column vector
-                return ("[%d]" % (row,), item)
+                return (f"[{row}]", item)
             elif self.rows == 1:  # if it's a row vector
-                return ("[%d]" % (col,), item)
-            return ("[%d,%d]" % (row, col), item)
+                return (f"[{col}]", item)
+            return (f"[{row},{col}]", item)
 
     def children(self):
         return self._iterator(
@@ -281,14 +249,7 @@ class EigenRefPrinter:
         )
 
     def to_string(self):
-        return "Eigen::%s<%s,%d,%d,%s> (data ptr: %s)" % (
-            self.variety,
-            self.referenced,
-            self.rows,
-            self.cols,
-            "RowMajor" if self.rowMajor else "ColMajor",
-            self.data,
-        )
+        return f"Eigen::{self.variety}<{self.referenced},{self.rows},{self.cols},{'RowMajor' if self.rowMajor else 'ColMajor'}> (data ptr: {self.data})"
 
 
 class EigenQuaternionPrinter:
@@ -308,7 +269,7 @@ class EigenQuaternionPrinter:
         self.data = self.val["m_coeffs"]["m_storage"]["m_data"]["array"]
         self.data = self.data.cast(self.innerType.pointer())
 
-    class _iterator(Iterator):
+    class _iterator:
         def __init__(self, dataPtr):
             self.dataPtr = dataPtr
             self.currentElement = 0
@@ -327,13 +288,13 @@ class EigenQuaternionPrinter:
 
             item = self.dataPtr.dereference()
             self.dataPtr = self.dataPtr + 1
-            return ("[%s]" % (self.elementNames[element],), item)
+            return (f"[{self.elementNames[element]}]", item)
 
     def children(self):
         return self._iterator(self.data)
 
     def to_string(self):
-        return "Eigen::Quaternion<%s> (data ptr: %s)" % (self.innerType, self.data)
+        return f"Eigen::Quaternion<{self.innerType}> (data ptr: {self.data})"
 
 
 def build_eigen_dictionary():
@@ -373,7 +334,7 @@ def lookup_function(val):
     if typename is None:
         return None
 
-    for function in pretty_printers_dict:
+    for function in pretty_printers_dict.items():
         if function.search(typename):
             return pretty_printers_dict[function](val)
 
