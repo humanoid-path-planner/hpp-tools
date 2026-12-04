@@ -29,7 +29,7 @@ class ForwardGeometry(gdb.Command):
         _end = val["_M_impl"]["_M_end_of_storage"]
         length = int(finish - start)
 
-        print("%s links" % length)
+        print(f"{length} links")
 
         cl = Client()
 

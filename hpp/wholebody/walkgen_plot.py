@@ -67,7 +67,7 @@ def plotFootStep(fig, axes, footPrint):
 
 
 def subplotFootStep(footPrint):
-    f, axarr = plt.subplots(len(footPrint), sharex=True, sharey=True)
+    _f, axarr = plt.subplots(len(footPrint), sharex=True, sharey=True)
     for i in range(len(footPrint)):
         tmp = np.array(footPrint[i])
         axarr[i].plot(tmp[0::2, 0], tmp[0::2, 1], "+ ", label="Foot 0")
@@ -115,7 +115,7 @@ def plotAll(timeParam, footPrint, com):
     # fig = plt.figure ()
     # axes = fig.gca ()
     # plotComVersusTime (fig, axes, com)
-    f, axarr = plt.subplots(2, sharex=True)
+    _f, axarr = plt.subplots(2, sharex=True)
     subplotComVersusTime(axarr[0], axarr[1], com)
 
     plt.show()

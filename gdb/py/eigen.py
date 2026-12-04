@@ -41,33 +41,8 @@
 #      end
 
 import re
-import sys
 
 import gdb
-
-if sys.version_info[0] > 2:
-    ### Python 3 stuff
-    Iterator = object
-    # Python 3 folds these into the normal functions.
-    imap = map
-    izip = zip
-    # Also, int subsumes long
-    long = int
-else:
-    ### Python 2 stuff
-    class Iterator:
-        """Compatibility mixin for iterators
-
-        Instead of writing next() methods for iterators, write
-        __next__() methods and use this mixin to make them work in
-        Python 2 as well as Python 3.
-
-        Idea stolen from the "six" documentation:
-        <http://pythonhosted.org/six/#six.Iterator>
-        """
-
-        def next(self):
-            return self.__next__()
 
 
 class EigenMatrixPrinter:
@@ -88,7 +63,7 @@ class EigenMatrixPrinter:
         regex = re.compile(r"\<.*\>")
         m = regex.findall(tag)[0][1:-1]
         template_params = m.split(",")
-        template_params = list(map(lambda x: x.replace(" ", ""), template_params))
+        template_params = [x.replace(" ", "") for x in template_params]
 
         self.rows = int(template_params[1], 0)
         self.cols = int(template_params[2], 0)
@@ -114,7 +89,7 @@ class EigenMatrixPrinter:
             self.data = self.data["array"]
             self.data = self.data.cast(self.innerType.pointer())
 
-    class _iterator(Iterator):
+    class _iterator:
         def __init__(self, rows, cols, dataPtr, rowMajor):
             self.rows = rows
             self.cols = cols
@@ -224,7 +199,7 @@ class EigenRefPrinter:
             self.data = self.data["array"]
             self.data = self.data.cast(self.innerType.pointer())
 
-    class _iterator(Iterator):
+    class _iterator:
         def __init__(self, rows, cols, outer_stride, inner_stride, dataPtr, rowMajor):
             self.rows = rows
             self.cols = cols
@@ -308,7 +283,7 @@ class EigenQuaternionPrinter:
         self.data = self.val["m_coeffs"]["m_storage"]["m_data"]["array"]
         self.data = self.data.cast(self.innerType.pointer())
 
-    class _iterator(Iterator):
+    class _iterator:
         def __init__(self, dataPtr):
             self.dataPtr = dataPtr
             self.currentElement = 0
@@ -327,13 +302,13 @@ class EigenQuaternionPrinter:
 
             item = self.dataPtr.dereference()
             self.dataPtr = self.dataPtr + 1
-            return ("[%s]" % (self.elementNames[element],), item)
+            return (f"[{self.elementNames[element]}]", item)
 
     def children(self):
         return self._iterator(self.data)
 
     def to_string(self):
-        return "Eigen::Quaternion<%s> (data ptr: %s)" % (self.innerType, self.data)
+        return f"Eigen::Quaternion<{self.innerType}> (data ptr: {self.data})"
 
 
 def build_eigen_dictionary():
