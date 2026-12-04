@@ -124,23 +124,16 @@ class EigenMatrixPrinter:
             item = self.dataPtr.dereference()
             self.dataPtr = self.dataPtr + 1
             if self.cols == 1:  # if it's a column vector
-                return ("[%d]" % (row,), item)
+                return (f"[{row}]", item)
             elif self.rows == 1:  # if it's a row vector
-                return ("[%d]" % (col,), item)
-            return ("[%d,%d]" % (row, col), item)
+                return (f"[{col}]", item)
+            return (f"[{row},{col}]", item)
 
     def children(self):
         return self._iterator(self.rows, self.cols, self.data, self.rowMajor)
 
     def to_string(self):
-        return "Eigen::%s<%s,%d,%d,%s> (data ptr: %s)" % (
-            self.variety,
-            self.innerType,
-            self.rows,
-            self.cols,
-            "RowMajor" if self.rowMajor else "ColMajor",
-            self.data,
-        )
+        return f"Eigen::{self.variety}<{self.innerType},{self.rows},{self.cols},{'RowMajor' if self.rowMajor else 'ColMajor'}> (data ptr: {self.data})"
 
 
 class EigenRefPrinter:
@@ -240,10 +233,10 @@ class EigenRefPrinter:
             item = self.dataPtr.dereference()
             self.dataPtr = self.dataPtr + inc
             if self.cols == 1:  # if it's a column vector
-                return ("[%d]" % (row,), item)
+                return (f"[{row}]", item)
             elif self.rows == 1:  # if it's a row vector
-                return ("[%d]" % (col,), item)
-            return ("[%d,%d]" % (row, col), item)
+                return (f"[{col}]", item)
+            return (f"[{row},{col}]", item)
 
     def children(self):
         return self._iterator(
@@ -256,14 +249,7 @@ class EigenRefPrinter:
         )
 
     def to_string(self):
-        return "Eigen::%s<%s,%d,%d,%s> (data ptr: %s)" % (
-            self.variety,
-            self.referenced,
-            self.rows,
-            self.cols,
-            "RowMajor" if self.rowMajor else "ColMajor",
-            self.data,
-        )
+        return f"Eigen::{self.variety}<{self.referenced},{self.rows},{self.cols},{'RowMajor' if self.rowMajor else 'ColMajor'}> (data ptr: {self.data})"
 
 
 class EigenQuaternionPrinter:
@@ -348,7 +334,7 @@ def lookup_function(val):
     if typename is None:
         return None
 
-    for function in pretty_printers_dict:
+    for function in pretty_printers_dict.items():
         if function.search(typename):
             return pretty_printers_dict[function](val)
 
